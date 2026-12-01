@@ -1,0 +1,11 @@
+{
+  "key": "case_id",
+  "fields": [
+    {"column": "full_name", "type": "name"},
+    {"column": "date_of_birth", "type": "date", "role": "dob"},
+    {"column": "national_id", "type": "id", "link": true},
+    {"column": "phone", "type": "phone", "link": true},
+    {"column": "address", "type": "address", "link": true},
+    {"column": "monthly_income", "type": "amount", "tolerance": 0.05}
+  ]
+}

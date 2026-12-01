@@ -1,0 +1,10 @@
+case_id,full_name,date_of_birth,national_id,phone,address,monthly_income
+C001,Adaeze Okafor,1990-04-12,NIN10293847,+234 803 111 2233,"12 Allen Ave, Ikeja",250000
+C002,Tunde Bakare,14/07/1988,NIN55667788,08022334455,"4 Bode Thomas St, Surulere",180000
+C003,Ifeoma Nwosu,1995-01-30,NIN99887766,07033445566,"9 Ogui Rd, Enugu",200000
+C004,Musa Danjuma,1985-11-02,NIN44332211,09011112222,"77 Ahmadu Bello Way, Kaduna",300000
+C005,Grace Etim,1992-06-18,NIN12121212,08155556666,"3 Calabar Rd, Calabar",450000
+C006,Chinedu Okwu,1991-03-05,NIN7654321O,08066667778,"21 Aba Road Port Harcourt",220000
+C007,Bola Adeyemi,1993-09-09,NIN31313131,08099990000,"5 Ring Rd, Ibadan",150000
+C008,Sani Lawal,1989-12-25,NIN42424242,+234 809 999 0000,"18 Zaria Rd, Kano",160000
+C009,Emeka Obi,1994-02-14,NIN50505050,07012345678,"2 Owerri Rd, Owerri",190000

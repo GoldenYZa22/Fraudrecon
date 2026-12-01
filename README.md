@@ -1,0 +1,110 @@
+# fraudrecon
+
+**Explainable reconciliation for fraud investigators.** fraudrecon compares what an applicant declared, or what a field visit found, against the system of record. It explains every discrepancy in plain English and links cases that share details across different identities.
+
+It is built for investigators, not data scientists. Every flag comes with the argument behind it, so a person can check it, challenge it, and record it as evidence.
+
+```
+R1 Possible identity substitution. Because the declared name does not match the
+record; and the identifier does match; and the date of birth does match, the
+applicant may be using another person's identifier or date of birth. Verify the
+holder of the identifier in person.
+```
+
+## Why
+
+In digital lending and benefits, many frauds show up as small inconsistencies between what someone says and what the records hold. Investigators usually check these by hand, one case at a time. That is slow, it varies between investigators, and it misses patterns that only appear across cases, such as one phone number behind five "different" applicants.
+
+fraudrecon makes that reasoning systematic:
+
+1. **Normalise** both sides, so formatting is not mistaken for fraud (`+234 803…` vs `0803…`, `Ave` vs `Avenue`, day-first dates, titles, word order).
+2. **Compare** each field and grade the result as `match`, `minor` (likely typo or format), `mismatch`, or missing, with a reason.
+3. **Infer** which known fraud pattern the discrepancies fit, using explicit rules written as premises and a conclusion.
+4. **Link** cases that share an identifier, phone or address across different names.
+5. **Report** in Markdown and JSON, with personal data masked by default.
+
+## Quick start
+
+Needs Python 3.10 or later. No third-party packages.
+
+```bash
+python -m fraudrecon examples/declared.csv examples/reference.csv \
+    -c examples/fields.json -o report.md --json report.json
+```
+
+See [`examples/sample_report.md`](examples/sample_report.md) for the output. All example data is synthetic.
+
+## Configuration
+
+A JSON file names the key column and describes each field:
+
+```json
+{
+  "key": "case_id",
+  "fields": [
+    {"column": "full_name", "type": "name"},
+    {"column": "date_of_birth", "type": "date", "role": "dob"},
+    {"column": "national_id", "type": "id", "link": true},
+    {"column": "phone", "type": "phone", "link": true},
+    {"column": "address", "type": "address", "link": true},
+    {"column": "monthly_income", "type": "amount", "tolerance": 0.05}
+  ]
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `type` | How to compare: `name`, `date`, `id`, `phone`, `address`, `amount`, `text` |
+| `role` | What the field means to the rules: `name`, `dob`, `id`, `phone`, `address`, `amount`. Defaults to the type (`date` defaults to `dob`). |
+| `link` | Index this field across all cases to find shared values |
+| `tolerance` | For amounts, the fraction treated as a match (default 0.01) |
+
+## Rules
+
+| Rule | Pattern | Premises |
+| --- | --- | --- |
+| R1 | Possible identity substitution | Name mismatches, but the ID or date of birth matches |
+| R2 | Possible synthetic or borrowed identity | Name matches, but the date of birth and ID both mismatch |
+| R3 | Contact details changed | Identity matches, but the phone or address mismatches |
+| R4 | Possible inflated amount | Declared amount is materially higher than the record |
+| R5 | Pattern of small discrepancies | Three or more minor discrepancies |
+| R6 | Information withheld | Two or more fields held on record were not declared |
+| Link | Shared details | Same ID, phone or address declared under different names |
+
+Scores add up the rule weights (capped at 100): **low** under 25, **medium** 25–49, **high** 50 or more. The score ranks the review queue; it is not a verdict.
+
+## Options
+
+| Option | Effect |
+| --- | --- |
+| `-o FILE` | Write the Markdown report to a file |
+| `--json FILE` | Also write a JSON report |
+| `--no-mask` | Show personal data in reports (masked by default) |
+| `--fail-on medium\|high` | Exit with code 2 if any case reaches that band, for use in pipelines |
+
+## Responsible use
+
+- **Flags are leads, not findings.** A person decides. The tool never labels anyone a fraudster.
+- **Privacy by default.** Reports mask names, IDs, phones, dates and addresses unless `--no-mask` is set.
+- **Explainability.** Every flag can be traced to specific fields and a stated rule, which supports fair decisions and audit.
+- **Minimise data.** Configure only the fields you need, and follow your organisation's data protection rules.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Roadmap
+
+- [ ] Rules defined in JSON, so teams can add their own without code
+- [ ] Transliteration-aware name matching (e.g. Yoruba, Igbo, Hausa and Arabic spellings)
+- [ ] Device and IP fields for cross-case linking
+- [ ] Network view of linked cases (Graphviz output)
+- [ ] HTML report with filtering
+
+Contributions and issues are welcome.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

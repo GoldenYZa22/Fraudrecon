@@ -1,0 +1,10 @@
+case_id,full_name,date_of_birth,national_id,phone,address,monthly_income
+C001,Mrs Adaeze Okafor,12/04/1990,NIN-1029-3847,08031112233,"12 Allen Avenue, Ikeja",250000
+C002,Kayode Olatunji,1988-07-14,NIN55667788,08022334455,"4 Bode Thomas Street, Surulere",180000
+C003,Ifeoma Nwosu,1979-08-21,NIN11223344,07033445566,"9 Ogui Road, Enugu",200000
+C004,Musa Danjuma,1985-11-02,NIN44332211,08177778888,"Plot 5 Independence Way, Abuja",300000
+C005,Grace Etim,1992-06-18,NIN12121212,08155556666,"3 Calabar Road, Calabar",150000
+C006,Chinedu Okwuosa,1991-05-03,NIN76543210,08066667777,"21 Aba Rd, Port Harcourt",225000
+C007,Bola Adeyemi,1993-09-09,NIN31313131,08099990000,"5 Ring Road, Ibadan",150000
+C008,Sani Lawal,1989-12-25,NIN42424242,08099990000,"18 Zaria Road, Kano",160000
+C010,Halima Yusuf,1997-07-07,NIN60606060,08120202020,"6 Lokoja Rd, Lokoja",170000

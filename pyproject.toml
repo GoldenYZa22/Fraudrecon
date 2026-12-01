@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fraudrecon"
+version = "0.1.0"
+description = "Explainable reconciliation of declared data against records, for fraud investigators"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Golden Ebo"}]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+fraudrecon = "fraudrecon.cli:main"
+
+[tool.setuptools]
+packages = ["fraudrecon"]
