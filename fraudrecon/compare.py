@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
+from . import names
 from . import normalize as n
 
 MATCH = "match"
@@ -78,8 +79,19 @@ def compare_name(declared: str, reference: str) -> tuple[str, float, str]:
     d, r = " ".join(d_tokens), " ".join(r_tokens)
     if d == r:
         return MATCH, 1.0, "Names match (ignoring case, titles and word order)."
-    if d_tokens and r_tokens and (set(d_tokens) < set(r_tokens) or set(r_tokens) < set(d_tokens)):
-        return MINOR, 0.9, "One name is a subset of the other (e.g. a middle name left out)."
+
+    pairs, left, right = names.align(d_tokens, r_tokens)
+    variants = [f"{a}/{b}" for a, b, rel in pairs if rel == "variant"]
+    shorts = [f"{a}/{b}" for a, b, rel in pairs if rel == "short"]
+    if pairs and not left and not right:
+        if shorts:
+            return MINOR, 0.9, f"Names match if {', '.join(shorts)} is a short form of the same name."
+        return MATCH, 1.0, f"Names match allowing for known spelling variants ({', '.join(variants)})."
+    if pairs and (not left or not right):
+        extra = ", ".join(left or right)
+        note = f" Allowing for {', '.join(variants + shorts)}." if variants or shorts else ""
+        return MINOR, 0.9, f"One name has an extra part ({extra}), e.g. a middle name left out.{note}"
+
     score = similarity(d, r)
     status = _status_from_score(score, 0.95, 0.8)
     if status == MINOR:
@@ -155,6 +167,19 @@ def compare_amount(declared: str, reference: str, tolerance: float = 0.01) -> tu
     return MISMATCH, 0.0, f"Declared amount is {abs(diff):.0%} {direction} than the record."
 
 
+def compare_location(declared: str, reference: str, tolerance_km: float = 0.5) -> tuple[str, float, str]:
+    d, r = n.coordinates(declared), n.coordinates(reference)
+    if d is None or r is None:
+        which = "declared" if d is None else "reference"
+        return MISMATCH, 0.0, f"Could not read the {which} coordinates (expected 'latitude, longitude')."
+    km = n.distance_km(d, r)
+    if km <= tolerance_km:
+        return MATCH, 1.0, f"Locations agree (within {km * 1000:.0f} m)."
+    if km <= tolerance_km * 4:
+        return MINOR, 0.8, f"Locations are {km:.1f} km apart: possibly a nearby landmark or GPS drift."
+    return MISMATCH, 0.0, f"Locations are {km:.1f} km apart."
+
+
 def compare_text(declared: str, reference: str) -> tuple[str, float, str]:
     d, r = n.text(declared), n.text(reference)
     if d == r:
@@ -171,6 +196,7 @@ COMPARATORS = {
     "id": compare_identifier,
     "address": compare_address,
     "amount": compare_amount,
+    "location": compare_location,
     "text": compare_text,
 }
 
@@ -195,6 +221,8 @@ def compare_field(
         return Finding(field, role, MISSING_REFERENCE, 0.0, d, r, "No value in the reference record.")
     if ftype == "amount" and tolerance is not None:
         status, score, reason = compare_amount(d, r, tolerance)
+    elif ftype == "location" and tolerance is not None:
+        status, score, reason = compare_location(d, r, tolerance)
     else:
         status, score, reason = COMPARATORS[ftype](d, r)
     return Finding(field, role, status, score, d, r, reason)

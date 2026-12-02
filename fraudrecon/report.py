@@ -13,6 +13,8 @@ def mask(value: str, role: str = "") -> str:
     value = str(value or "")
     if not value:
         return ""
+    if role == "location":
+        return "(hidden)"  # coordinates can reveal where someone lives
     if role == "amount":
         return value  # amounts do not identify a person on their own
     if role == "name":

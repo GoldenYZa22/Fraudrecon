@@ -7,6 +7,7 @@ mistaken for real discrepancies.
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from datetime import date, datetime
@@ -112,3 +113,21 @@ def parse_date(value: str | None) -> date | None:
 
 def is_blank(value: str | None) -> bool:
     return value is None or str(value).strip() == ""
+
+
+def coordinates(value: str | None) -> tuple[float, float] | None:
+    """'6.6018, 3.3515' -> (6.6018, 3.3515); None if unreadable or out of range."""
+    parts = re.findall(r"-?\d+(?:\.\d+)?", str(value or ""))
+    if len(parts) != 2:
+        return None
+    lat, lon = float(parts[0]), float(parts[1])
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    return lat, lon
+
+
+def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Great-circle distance (haversine)."""
+    lat1, lon1, lat2, lon2 = map(math.radians, (*a, *b))
+    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
+    return 6371.0088 * 2 * math.asin(math.sqrt(h))

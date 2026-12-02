@@ -1,0 +1,9 @@
+{
+  "key": "case_id",
+  "fields": [
+    {"column": "full_name", "type": "name"},
+    {"column": "date_of_birth", "type": "date", "role": "dob"},
+    {"column": "national_id", "type": "id", "link": true},
+    {"column": "mapped_address", "type": "location", "tolerance": 0.5}
+  ]
+}

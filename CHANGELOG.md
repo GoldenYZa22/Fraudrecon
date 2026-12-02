@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (2026-12-02)
+
+- Transliteration-aware name matching: known spelling variants (Muhammad / Mohammed, Aishat / Aisha, Oluwaseun / Oluseun) match, and common short forms (Seun / Oluwaseun, Emeka / Chukwuemeka, Tunde / Babatunde) are graded minor with the reason given
+- Different names that only share an ending (Adeola / Oluola) are still treated as different
+- New `location` field type: compares mapped GPS coordinates by distance, with a tolerance in km
+- New rule R7: location does not match the declared address
+- Coordinates are always hidden in reports
+- New example: `examples/names_and_locations/`
+- 15 new tests (55 in total)
+
 ## 0.2.0 (2026-12-02)
 
 - New `fraudrecon timeline` command for insider-fraud investigations: merges activity logs, transactions and call records into one timeline

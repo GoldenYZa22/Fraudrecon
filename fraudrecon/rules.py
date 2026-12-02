@@ -111,6 +111,13 @@ def _withheld(f: FindingsByRole) -> list[str] | None:
     return [f"{len(missing)} fields held on record were not declared ({', '.join(missing)})"]
 
 
+def _location_mismatch(f: FindingsByRole) -> list[str] | None:
+    finding = f.get("location")
+    if finding is None or finding.status != MISMATCH or "apart" not in finding.reason:
+        return None
+    return [f"the recorded location is not where the applicant says they live ({finding.reason.lower().rstrip('.')})"]
+
+
 DEFAULT_RULES: list[Rule] = [
     Rule(
         "R1", "Possible identity substitution", 40, _identity_substitution,
@@ -137,6 +144,11 @@ DEFAULT_RULES: list[Rule] = [
     Rule(
         "R6", "Information withheld", 15, _withheld,
         "the applicant may be withholding details that would link them to an existing record.",
+    ),
+    Rule(
+        "R7", "Location does not match address", 25, _location_mismatch,
+        "the applicant may not live or work at the declared address. Confirm with a mapped check or field visit before relying on it.",
+        roles_needed=("location",),
     ),
 ]
 

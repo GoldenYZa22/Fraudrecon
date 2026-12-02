@@ -1,0 +1,6 @@
+case_id,full_name,date_of_birth,national_id,mapped_address
+N001,Muhammad Bello,1988-03-14,NIN80000001,"6.6018, 3.3515"
+N002,Aishat Yusuff,1993-07-21,NIN80000002,"6.5244, 3.3792"
+N003,Seun Adeyemi,1990-11-02,NIN80000003,"6.4550, 3.3941"
+N004,Emeka Obi,1987-05-30,NIN80000004,"6.6059, 3.3491"
+N005,Adeola Ojo,1995-01-09,NIN80000005,"6.4281, 3.4219"

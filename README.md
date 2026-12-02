@@ -54,10 +54,10 @@ A JSON file names the key column and describes each field:
 
 | Key | Meaning |
 | --- | --- |
-| `type` | How to compare: `name`, `date`, `id`, `phone`, `address`, `amount`, `text` |
-| `role` | What the field means to the rules: `name`, `dob`, `id`, `phone`, `address`, `amount`. Defaults to the type (`date` defaults to `dob`). |
+| `type` | How to compare: `name`, `date`, `id`, `phone`, `address`, `amount`, `location`, `text` |
+| `role` | What the field means to the rules: `name`, `dob`, `id`, `phone`, `address`, `amount`, `location`. Defaults to the type (`date` defaults to `dob`). |
 | `link` | Index this field across all cases to find shared values |
-| `tolerance` | For amounts, the fraction treated as a match (default 0.01) |
+| `tolerance` | For amounts, the fraction treated as a match (default 0.01). For locations, the distance in km treated as a match (default 0.5) |
 
 ## Rules
 
@@ -69,6 +69,7 @@ A JSON file names the key column and describes each field:
 | R4 | Possible inflated amount | Declared amount is materially higher than the record |
 | R5 | Pattern of small discrepancies | Three or more minor discrepancies |
 | R6 | Information withheld | Two or more fields held on record were not declared |
+| R7 | Location does not match address | Mapped coordinates for the declared address are far from the location on record |
 | Link | Shared details | Same ID, phone or address declared under different names |
 
 Scores add up the rule weights (capped at 100): **low** under 25, **medium** 25â€“49, **high** 50 or more. The score ranks the review queue; it is not a verdict.
@@ -81,6 +82,28 @@ Scores add up the rule weights (capped at 100): **low** under 25, **medium** 25â
 | `--json FILE` | Also write a JSON report |
 | `--no-mask` | Show personal data in reports (masked by default) |
 | `--fail-on medium\|high` | Exit with code 2 if any case reaches that band, for use in pipelines |
+
+## Names and locations
+
+**Transliteration-aware names.** Many names have several accepted spellings, or common short forms. fraudrecon recognises them explicitly, and says which rule it used:
+
+| Declared | Record | Result |
+| --- | --- | --- |
+| Muhammad Bello | Mohammed Bello | match: known spelling variant |
+| Aishat Yusuff | Aisha Yusuf | match: known spelling variants |
+| Oluwaseun Adeyemi | Oluseun Adeyemi | match: Oluwa- and Olu- are the same prefix |
+| Seun Adeyemi | Oluwaseun Adeyemi | minor: Seun is a short form |
+| Emeka Obi | Chukwuemeka Obi | minor: Emeka is a short form |
+| Adeola Ojo | Oluola Ojo | mismatch: different names that share an ending |
+
+Short forms count as minor, not a full match, because a short form can also be how someone borrows a relative's identity. The variant lists in `fraudrecon/names.py` focus on names common in Nigeria and are easy to extend.
+
+**Location checks.** Investigators often confirm an address by mapping it: placing the declared address on a map and comparing its GPS coordinates with where the applicant was verified or visited. A `location` field takes `latitude, longitude` and compares distances. Within the tolerance is a match, up to four times the tolerance is minor (GPS drift, a nearby landmark), and beyond that is a mismatch, which triggers rule R7. Coordinates are always hidden in reports, because they can reveal where someone lives.
+
+```bash
+python -m fraudrecon examples/names_and_locations/declared.csv \
+    examples/names_and_locations/reference.csv -c examples/names_and_locations/fields.json
+```
 
 ## Timeline analysis for insider fraud
 
@@ -134,7 +157,8 @@ python -m unittest discover -s tests -v
 ## Roadmap
 
 - [ ] Rules defined in JSON, so teams can add their own without code
-- [ ] Transliteration-aware name matching (e.g. Yoruba, Igbo, Hausa and Arabic spellings)
+- [x] Transliteration-aware name matching (e.g. Yoruba, Igbo, Hausa and Arabic spellings) (v0.3)
+- [x] Location checks from mapped GPS coordinates (v0.3)
 - [ ] Device and IP fields for cross-case linking
 - [x] Timeline correlation of activity logs and call records (v0.2)
 - [ ] Network view of linked cases (Graphviz output)

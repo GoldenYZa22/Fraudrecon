@@ -1,6 +1,6 @@
 # Reconciliation report
 
-Generated 2026-12-01 22:31 UTC. 9 cases checked, 8 flagged for review. Personal data is masked; run with --no-mask to show it.
+Generated 2026-12-02 13:55 UTC. 9 cases checked, 8 flagged for review. Personal data is masked; run with --no-mask to show it.
 
 > Flags are leads for a human investigator, not findings of fraud. Every flag lists the evidence behind it so it can be checked.
 
