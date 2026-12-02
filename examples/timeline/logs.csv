@@ -1,0 +1,8 @@
+timestamp,agent,account,action,counterparty,details
+2026-11-02 09:20:00,AG-03,A101,change_address,,Address updated
+2026-11-02 14:15:00,AG-07,A104,change_bank,,Payout account changed
+2026-11-02 21:36:00,AG-07,A102,view,,
+2026-11-02 21:40:00,AG-07,A102,change_bank,,Payout account changed
+2026-11-02 21:44:00,AG-07,A103,view,,
+2026-11-03 10:05:00,AG-05,A105,export,,Statement exported
+2026-11-03 16:50:00,AG-05,A103,edit,,Name field edited

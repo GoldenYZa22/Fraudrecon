@@ -82,6 +82,42 @@ Scores add up the rule weights (capped at 100): **low** under 25, **medium** 25â
 | `--no-mask` | Show personal data in reports (masked by default) |
 | `--fail-on medium\|high` | Exit with code 2 if any case reaches that band, for use in pipelines |
 
+## Timeline analysis for insider fraud
+
+When fraud involves someone on the inside, the question becomes: who touched the account, and when? `fraudrecon timeline` merges activity logs, transaction data and call records into one timeline. It corrects known clock drift and flags patterns worth a human look.
+
+```bash
+python -m fraudrecon timeline examples/timeline/logs.csv examples/timeline/calls.csv \
+    examples/timeline/transactions.csv -a examples/timeline/assignments.csv \
+    -i examples/timeline/incidents.csv --offset calls=+120 -o timeline.md
+```
+
+See [`examples/timeline/sample_timeline_report.md`](examples/timeline/sample_timeline_report.md) for the output.
+
+**Inputs** (CSV)
+
+| File | Columns |
+| --- | --- |
+| Events (one or more files) | `timestamp`, `agent`, `account`, `action`, optional `source`, `counterparty`, `details`. Without `source`, the file name is used (`calls.csv` gives `calls`). |
+| Assignments (`-a`) | `account`, `agent`, optional `phone` (the number registered to the account) |
+| Incidents (`-i`) | `account` for each confirmed fraud case |
+
+Sensitive actions: `edit`, `update`, `change_bank`, `change_phone`, `change_address`, `change_email`, `approve`, `disburse`, `export`, `reset_device`, `override`. Contacts: `call_in`, `call_out`, `call`. Requests: `request`, `ticket`, `complaint`.
+
+**Rules**
+
+| Rule | Pattern | Premises |
+| --- | --- | --- |
+| T1 | Action straight after contact | A sensitive action by an agent within the window (default 15 minutes) after a call they handled, not with the account holder's registered number |
+| T2 | Access outside portfolio | A sensitive action on an account assigned to another agent |
+| T3 | Out-of-hours activity | A sensitive action outside working hours (default 08:00â€“18:00, weekends off) |
+| T4 | Unexplained change | A sensitive change with no call, ticket or request for that account in the previous 24 hours |
+| T5 | Cluster across incidents | One agent viewed or changed two or more confirmed incident accounts |
+
+**Options:** `--window MINUTES`, `--hours 08:00-18:00`, `--weekends`, `--offset SOURCE=SECONDS` (repeatable), `-o`, `--json`, `--no-mask`.
+
+**A timeline shows sequence, not guilt.** Clocks drift, logins get shared, and some roles touch more risky accounts. Correct clock offsets before comparing, look for innocent explanations, give the agent a chance to explain, and follow your organisation's HR, legal and data protection rules.
+
 ## Responsible use
 
 - **Flags are leads, not findings.** A person decides. The tool never labels anyone a fraudster.
@@ -100,6 +136,7 @@ python -m unittest discover -s tests -v
 - [ ] Rules defined in JSON, so teams can add their own without code
 - [ ] Transliteration-aware name matching (e.g. Yoruba, Igbo, Hausa and Arabic spellings)
 - [ ] Device and IP fields for cross-case linking
+- [x] Timeline correlation of activity logs and call records (v0.2)
 - [ ] Network view of linked cases (Graphviz output)
 - [ ] HTML report with filtering
 

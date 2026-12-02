@@ -1,0 +1,6 @@
+timestamp,agent,account,action,counterparty,details
+2026-11-02 09:12:00,AG-03,A101,call_in,08031110001,Customer asks to update address
+2026-11-02 14:05:00,AG-07,,call_in,07069998877,
+2026-11-02 21:29:00,AG-07,,call_out,07069998877,
+2026-11-03 10:00:00,AG-05,A105,call_in,08031110005,Customer asks for statement
+2026-11-03 16:40:00,AG-05,,call_in,09012345678,

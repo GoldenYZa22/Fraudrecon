@@ -16,7 +16,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="fraudrecon",
         description=(
             "Reconcile declared information against reference records, explain every "
-            "discrepancy, and link cases that share details."
+            "discrepancy, and link cases that share details. "
+            "Run 'fraudrecon timeline --help' for insider-fraud timeline analysis."
         ),
     )
     parser.add_argument("declared", help="CSV of declared or field-collected records")
@@ -30,7 +31,67 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def build_timeline_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fraudrecon timeline",
+        description=(
+            "Merge activity logs, transactions and call records into one timeline and "
+            "flag patterns that suggest insider involvement, with the reasoning for each."
+        ),
+    )
+    parser.add_argument("events", nargs="+", help="Event CSVs (timestamp, agent, account, action[, source, counterparty, details])")
+    parser.add_argument("-a", "--assignments", help="CSV of account, agent[, phone]: who owns each account")
+    parser.add_argument("-i", "--incidents", help="CSV with an 'account' column of confirmed fraud cases")
+    parser.add_argument("-w", "--window", type=int, default=15, help="Minutes between a call and an action to link them (default 15)")
+    parser.add_argument("--hours", default="08:00-18:00", help="Working hours (default 08:00-18:00)")
+    parser.add_argument("--weekends", action="store_true", help="Treat weekends as working days")
+    parser.add_argument("--offset", action="append", default=[], metavar="SOURCE=SECONDS",
+                        help="Correct clock drift, e.g. calls=+120 adds two minutes to every call record")
+    parser.add_argument("-o", "--out", help="Write the Markdown report here (default: print)")
+    parser.add_argument("--json", dest="json_out", help="Also write a JSON report here")
+    parser.add_argument("--no-mask", action="store_true", help="Show phone numbers in reports")
+    return parser
+
+
+def timeline_main(argv: list[str]) -> int:
+    import json
+
+    from . import timeline as tl
+
+    args = build_timeline_parser().parse_args(argv)
+    try:
+        start, end = tl.parse_hours(args.hours)
+        offsets = dict(tl.parse_offset(o) for o in args.offset)
+        config = tl.TimelineConfig(window_minutes=args.window, work_start=start, work_end=end,
+                                   weekends_off=not args.weekends, offsets=offsets)
+        events = [e for path in args.events for e in tl.load_events(path, offsets)]
+        assignments = tl.load_assignments(args.assignments) if args.assignments else {}
+        incidents = tl.load_incidents(args.incidents) if args.incidents else set()
+    except (OSError, ValueError) as exc:
+        print(f"fraudrecon timeline: {exc}", file=sys.stderr)
+        return 1
+
+    flags = tl.analyse(events, assignments, incidents, config)
+    markdown = tl.to_markdown(events, flags, config, incidents, masked=not args.no_mask)
+    if args.out:
+        Path(args.out).write_text(markdown, encoding="utf-8")
+    else:
+        print(markdown)
+    if args.json_out:
+        payload = {"agents": tl.agent_scores(flags), "flags": [f.to_dict() for f in flags]}
+        if not args.no_mask:
+            from .report import mask
+            for f in payload["flags"]:
+                for e in f["events"]:
+                    e["counterparty"] = mask(e["counterparty"], "phone")
+        Path(args.json_out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "timeline":
+        return timeline_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         config = load_config(args.config)

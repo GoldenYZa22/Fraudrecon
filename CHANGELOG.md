@@ -1,0 +1,18 @@
+# Changelog
+
+## 0.2.0 (2026-12-02)
+
+- New `fraudrecon timeline` command for insider-fraud investigations: merges activity logs, transactions and call records into one timeline
+- Five explainable rules: action straight after contact (T1), access outside portfolio (T2), out-of-hours activity (T3), unexplained change (T4), cluster across incidents (T5)
+- Clock-drift correction per source (`--offset calls=+120`)
+- Per-account timelines in the report, including linked calls
+- Phone numbers masked by default
+- Synthetic example data in `examples/timeline/`
+- 14 new tests (40 in total)
+
+## 0.1.0 (2026-12-01)
+
+- First release: explainable reconciliation of declared data against records
+- Field comparators for names, dates, IDs, phones, addresses and amounts
+- Rules R1–R6 and cross-case linking
+- Markdown and JSON reports with personal data masked by default

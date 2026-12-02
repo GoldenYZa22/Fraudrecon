@@ -1,0 +1,3 @@
+timestamp,agent,account,action,counterparty,details
+2026-11-02 15:02:00,,A104,payout,,NGN 250000 to new bank account
+2026-11-02 22:10:00,,A102,payout,,NGN 180000 to new bank account
