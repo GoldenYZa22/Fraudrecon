@@ -141,6 +141,32 @@ Sensitive actions: `edit`, `update`, `change_bank`, `change_phone`, `change_addr
 
 **A timeline shows sequence, not guilt.** Clocks drift, logins get shared, and some roles touch more risky accounts. Correct clock offsets before comparing, look for innocent explanations, give the agent a chance to explain, and follow your organisation's HR, legal and data protection rules.
 
+## Reconciliation audit: who marked it paid?
+
+In a common insider scheme, a staff member with reconciliation access marks a customer's loan as repaid without any payment reaching the company, and takes cash from the customer privately. The approval sits under the staff member's own access, and the bank or payment-gateway records show no money. `fraudrecon payments` matches the two.
+
+```bash
+python -m fraudrecon payments examples/payments/loans.csv examples/payments/reconciliations.csv \
+    examples/payments/payments.csv -l examples/payments/links.csv -o audit.md
+```
+
+See [`examples/payments/sample_report.md`](examples/payments/sample_report.md). All example data is synthetic.
+
+| Rule | Pattern | Premises |
+| --- | --- | --- |
+| A1 | Paid with no money | Marked paid, but no payment with that reference, or for that loan within 3 days, in the payment records |
+| A2 | Amount short | Payment matched, but for less than was marked paid |
+| A3 | No second approver | A manual reconciliation approved by one person alone |
+| A4 | Approver pattern | One approver behind 2 or more unmatched reconciliations |
+| A5 | Repeat pairing | One approver manually reconciling 2 or more loans for the same customer |
+| A6 | Out of hours | A manual reconciliation at night or at a weekend |
+| A7 | Re-borrowing | A new loan within 60 days of an unmatched "repayment" |
+| A8 | Known link | Approver and customer linked in investigation records |
+
+**Inputs.** Loans CSV: `loan_id`, `customer_id`, `amount`, `disbursed_at`. Reconciliations CSV: `rec_id`, `loan_id`, `marked_at`, `amount`, `approver`, `method` (`auto` or `manual`), and optionally `reference`, `second_approver`. Payments CSV (bank or gateway): `reference`, `amount`, `received_at`, and optionally `loan_id`. Links CSV (optional): `approver`, `customer_id`.
+
+Each payment can match only one reconciliation, so a single receipt cannot be used to close two loans. The report ends with control recommendations, such as a second approver for manual reconciliations and separating collection from reconciliation duties.
+
 ## Tree-planting claim verification
 
 Wherever money depends on trees being planted, counted or cared for (grants, contractor payments, carbon or offset schemes), claims can be inflated. `fraudrecon planting` checks a register of planting claims against simple physical and procedural facts and explains every flag.
@@ -217,6 +243,7 @@ python -m unittest discover -s tests -v
 - [x] Location checks from mapped GPS coordinates (v0.3)
 - [x] Tree-planting claim verification, with photo reuse and mirroring checks (v0.4)
 - [x] Energy fraud checks for meters and small-scale generation (v0.5)
+- [x] Reconciliation audit for insider collusion (v0.6)
 - [ ] Half-hourly smart meter data: night-time generation and usage-pattern checks
 - [ ] Device and IP fields for cross-case linking
 - [x] Timeline correlation of activity logs and call records (v0.2)

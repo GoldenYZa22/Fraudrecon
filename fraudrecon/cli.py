@@ -17,7 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Reconcile declared information against reference records, explain every "
             "discrepancy, and link cases that share details. "
-            "Run 'fraudrecon timeline --help' for insider-fraud timelines, 'fraudrecon planting --help' for tree-planting claims, or 'fraudrecon energy --help' for meter and generation checks."
+            "Run 'fraudrecon timeline --help' for insider-fraud timelines, 'fraudrecon planting --help' for tree-planting claims, 'fraudrecon energy --help' for meter and generation checks, or 'fraudrecon payments --help' for reconciliation audits."
         ),
     )
     parser.add_argument("declared", help="CSV of declared or field-collected records")
@@ -168,6 +168,47 @@ def energy_main(argv: list[str]) -> int:
     return 0
 
 
+def build_payments_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fraudrecon payments",
+        description="Audit loan reconciliations: who marked each loan as paid, and did the money arrive?",
+    )
+    parser.add_argument("loans", help="CSV of loan_id, customer_id, amount, disbursed_at")
+    parser.add_argument("reconciliations", help="CSV of rec_id, loan_id, marked_at, amount, approver, method (auto/manual), reference, second_approver")
+    parser.add_argument("payments", help="CSV from the bank or payment gateway: reference, loan_id, amount, received_at")
+    parser.add_argument("-l", "--links", help="CSV of approver, customer_id pairs known to be in contact")
+    parser.add_argument("--match-days", type=int, default=3, help="Days either side to match a payment by loan (default 3)")
+    parser.add_argument("-o", "--out", help="Write the Markdown report here (default: print)")
+    parser.add_argument("--json", dest="json_out", help="Also write a JSON report here")
+    return parser
+
+
+def payments_main(argv: list[str]) -> int:
+    import json
+
+    from . import payments as pa
+
+    args = build_payments_parser().parse_args(argv)
+    try:
+        loans = pa.load_loans(args.loans)
+        recs = pa.load_reconciliations(args.reconciliations)
+        pays = pa.load_payments(args.payments)
+        links = pa.load_links(args.links) if args.links else set()
+    except (OSError, ValueError) as exc:
+        print(f"fraudrecon payments: {exc}", file=sys.stderr)
+        return 1
+    flags, summary = pa.analyse(loans, recs, pays, links, pa.AuditConfig(match_days=args.match_days))
+    markdown = pa.to_markdown(flags, summary)
+    if args.out:
+        Path(args.out).write_text(markdown, encoding="utf-8")
+    else:
+        print(markdown)
+    if args.json_out:
+        payload = {"approvers": summary, "scores": pa.approver_scores(flags), "flags": [f.to_dict() for f in flags]}
+        Path(args.json_out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "timeline":
@@ -176,6 +217,8 @@ def main(argv: list[str] | None = None) -> int:
         return planting_main(argv[1:])
     if argv and argv[0] == "energy":
         return energy_main(argv[1:])
+    if argv and argv[0] == "payments":
+        return payments_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         config = load_config(args.config)

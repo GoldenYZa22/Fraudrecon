@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (2026-12-04)
+
+- New `fraudrecon payments` command: audits loan reconciliations against bank and payment-gateway records to expose staff marking loans paid without the money arriving
+- Eight explainable rules: paid with no money (A1), amount short (A2), no second approver (A3), approver pattern (A4), repeat pairing (A5), out of hours (A6), re-borrowing (A7), known link (A8)
+- Per-approver summary and control recommendations in the report
+- Each payment matches at most one reconciliation
+- Synthetic example in `examples/payments/`
+- 13 new tests (102 in total)
+
 ## 0.5.0 (2026-12-04)
 
 - New `fraudrecon energy` command: checks meter readings and small-scale generation such as rooftop solar
