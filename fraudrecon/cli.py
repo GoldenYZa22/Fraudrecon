@@ -17,7 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Reconcile declared information against reference records, explain every "
             "discrepancy, and link cases that share details. "
-            "Run 'fraudrecon timeline --help' for insider-fraud timelines, 'fraudrecon planting --help' for tree-planting claims, 'fraudrecon energy --help' for meter and generation checks, or 'fraudrecon payments --help' for reconciliation audits."
+            "Run 'fraudrecon timeline --help' for insider-fraud timelines, 'fraudrecon planting --help' for tree-planting claims, 'fraudrecon energy --help' for meter and generation checks, 'fraudrecon payments --help' for reconciliation audits, or 'fraudrecon insider --help' for the insider-risk view."
         ),
     )
     parser.add_argument("declared", help="CSV of declared or field-collected records")
@@ -209,6 +209,51 @@ def payments_main(argv: list[str]) -> int:
     return 0
 
 
+def build_insider_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fraudrecon insider",
+        description="Insider-risk view: control gaps in an access register, beside behaviour flags from the timeline and payments checks.",
+    )
+    parser.add_argument("accounts", help="CSV of account, owners (separated by ;), permissions (;), privileged, vaulted, status, last_login")
+    parser.add_argument("staff", help="CSV of staff_id, role, status (active/leaver), left_date")
+    parser.add_argument("--timeline", help="JSON report from 'fraudrecon timeline --json'")
+    parser.add_argument("--payments", help="JSON report from 'fraudrecon payments --json'")
+    parser.add_argument("--dormant-days", type=int, default=90, help="Days unused before a privileged account counts as dormant (default 90)")
+    parser.add_argument("-o", "--out", help="Write the Markdown report here (default: print)")
+    parser.add_argument("--json", dest="json_out", help="Also write a JSON report here")
+    return parser
+
+
+def insider_main(argv: list[str]) -> int:
+    import json
+
+    from . import insider as ins
+
+    args = build_insider_parser().parse_args(argv)
+    try:
+        accounts = ins.load_accounts(args.accounts)
+        staff = ins.load_staff(args.staff)
+        behaviour = {}
+        for path, kind in ((args.timeline, "timeline"), (args.payments, "payments")):
+            if path:
+                for who, items in ins.load_behaviour(path, kind).items():
+                    behaviour.setdefault(who, []).extend(items)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print(f"fraudrecon insider: {exc}", file=sys.stderr)
+        return 1
+    gaps, people = ins.analyse(accounts, staff, behaviour, dormant_days=args.dormant_days)
+    markdown = ins.to_markdown(gaps, people)
+    if args.out:
+        Path(args.out).write_text(markdown, encoding="utf-8")
+    else:
+        print(markdown)
+    if args.json_out:
+        payload = {"gaps": [g.to_dict() for g in gaps],
+                   "people": {k: {"gaps": v.gaps, "behaviour": v.behaviour, "behaviour_score": v.behaviour_score} for k, v in people.items()}}
+        Path(args.json_out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "timeline":
@@ -219,6 +264,8 @@ def main(argv: list[str] | None = None) -> int:
         return energy_main(argv[1:])
     if argv and argv[0] == "payments":
         return payments_main(argv[1:])
+    if argv and argv[0] == "insider":
+        return insider_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         config = load_config(args.config)

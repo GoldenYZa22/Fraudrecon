@@ -1,0 +1,233 @@
+{
+  "agents": {
+    "AG-07": 100,
+    "AG-05": 55
+  },
+  "flags": [
+    {
+      "rule_id": "T1",
+      "title": "Action straight after contact",
+      "agent": "AG-07",
+      "account": "A104",
+      "weight": 35,
+      "explanation": "Because agent AG-07 was on a call (call in) at 2026-11-02 14:07; and 8 minutes later the same agent performed 'change_bank' on account A104; and the number on that call is not the one registered to the account, the change may have been made on someone's instructions. Identify who was on the call and whether the customer asked for the change.",
+      "events": [
+        {
+          "time": "2026-11-02 14:07:00",
+          "source": "calls",
+          "agent": "AG-07",
+          "account": "",
+          "action": "call_in",
+          "counterparty": "*********77",
+          "details": ""
+        },
+        {
+          "time": "2026-11-02 14:15:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A104",
+          "action": "change_bank",
+          "counterparty": "",
+          "details": "Payout account changed"
+        }
+      ]
+    },
+    {
+      "rule_id": "T4",
+      "title": "Unexplained change",
+      "agent": "AG-07",
+      "account": "A104",
+      "weight": 20,
+      "explanation": "Because agent AG-07 performed 'change_bank' on account A104 at 2026-11-02 14:15; and there is no call, ticket or request for that account in the previous 24 hours, the change has no visible trigger. Ask what prompted it and look for evidence outside these records.",
+      "events": [
+        {
+          "time": "2026-11-02 14:15:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A104",
+          "action": "change_bank",
+          "counterparty": "",
+          "details": "Payout account changed"
+        }
+      ]
+    },
+    {
+      "rule_id": "T1",
+      "title": "Action straight after contact",
+      "agent": "AG-07",
+      "account": "A102",
+      "weight": 35,
+      "explanation": "Because agent AG-07 was on a call (call out) at 2026-11-02 21:31; and 9 minutes later the same agent performed 'change_bank' on account A102; and the number on that call is not the one registered to the account, the change may have been made on someone's instructions. Identify who was on the call and whether the customer asked for the change.",
+      "events": [
+        {
+          "time": "2026-11-02 21:31:00",
+          "source": "calls",
+          "agent": "AG-07",
+          "account": "",
+          "action": "call_out",
+          "counterparty": "*********77",
+          "details": ""
+        },
+        {
+          "time": "2026-11-02 21:40:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A102",
+          "action": "change_bank",
+          "counterparty": "",
+          "details": "Payout account changed"
+        }
+      ]
+    },
+    {
+      "rule_id": "T2",
+      "title": "Access outside portfolio",
+      "agent": "AG-07",
+      "account": "A102",
+      "weight": 30,
+      "explanation": "Because account A102 is assigned to AG-03; and agent AG-07 performed 'change_bank' on it at 2026-11-02 21:40, there may be no business reason for this access. Check for a handover, cover arrangement or request.",
+      "events": [
+        {
+          "time": "2026-11-02 21:40:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A102",
+          "action": "change_bank",
+          "counterparty": "",
+          "details": "Payout account changed"
+        }
+      ]
+    },
+    {
+      "rule_id": "T3",
+      "title": "Out-of-hours activity",
+      "agent": "AG-07",
+      "account": "A102",
+      "weight": 15,
+      "explanation": "Because agent AG-07 performed 'change_bank' on account A102 at 2026-11-02 21:40; and that is outside working hours, the activity may have been timed to avoid supervision. Check shift records and whether the login was the agent's own.",
+      "events": [
+        {
+          "time": "2026-11-02 21:40:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A102",
+          "action": "change_bank",
+          "counterparty": "",
+          "details": "Payout account changed"
+        }
+      ]
+    },
+    {
+      "rule_id": "T4",
+      "title": "Unexplained change",
+      "agent": "AG-07",
+      "account": "A102",
+      "weight": 20,
+      "explanation": "Because agent AG-07 performed 'change_bank' on account A102 at 2026-11-02 21:40; and there is no call, ticket or request for that account in the previous 24 hours, the change has no visible trigger. Ask what prompted it and look for evidence outside these records.",
+      "events": [
+        {
+          "time": "2026-11-02 21:40:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A102",
+          "action": "change_bank",
+          "counterparty": "",
+          "details": "Payout account changed"
+        }
+      ]
+    },
+    {
+      "rule_id": "T1",
+      "title": "Action straight after contact",
+      "agent": "AG-05",
+      "account": "A103",
+      "weight": 35,
+      "explanation": "Because agent AG-05 was on a call (call in) at 2026-11-03 16:42; and 8 minutes later the same agent performed 'edit' on account A103; and the number on that call is not the one registered to the account, the change may have been made on someone's instructions. Identify who was on the call and whether the customer asked for the change.",
+      "events": [
+        {
+          "time": "2026-11-03 16:42:00",
+          "source": "calls",
+          "agent": "AG-05",
+          "account": "",
+          "action": "call_in",
+          "counterparty": "*********78",
+          "details": ""
+        },
+        {
+          "time": "2026-11-03 16:50:00",
+          "source": "logs",
+          "agent": "AG-05",
+          "account": "A103",
+          "action": "edit",
+          "counterparty": "",
+          "details": "Name field edited"
+        }
+      ]
+    },
+    {
+      "rule_id": "T4",
+      "title": "Unexplained change",
+      "agent": "AG-05",
+      "account": "A103",
+      "weight": 20,
+      "explanation": "Because agent AG-05 performed 'edit' on account A103 at 2026-11-03 16:50; and there is no call, ticket or request for that account in the previous 24 hours, the change has no visible trigger. Ask what prompted it and look for evidence outside these records.",
+      "events": [
+        {
+          "time": "2026-11-03 16:50:00",
+          "source": "logs",
+          "agent": "AG-05",
+          "account": "A103",
+          "action": "edit",
+          "counterparty": "",
+          "details": "Name field edited"
+        }
+      ]
+    },
+    {
+      "rule_id": "T5",
+      "title": "Cluster across incidents",
+      "agent": "AG-07",
+      "account": "A102, A103, A104",
+      "weight": 40,
+      "explanation": "Because 3 accounts are confirmed incidents; and agent AG-07 viewed or changed 3 of them (A102, A103, A104), the agent is a common thread worth examining. Rule out innocent explanations such as a shared queue or team role.",
+      "events": [
+        {
+          "time": "2026-11-02 14:15:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A104",
+          "action": "change_bank",
+          "counterparty": "",
+          "details": "Payout account changed"
+        },
+        {
+          "time": "2026-11-02 21:36:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A102",
+          "action": "view",
+          "counterparty": "",
+          "details": ""
+        },
+        {
+          "time": "2026-11-02 21:40:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A102",
+          "action": "change_bank",
+          "counterparty": "",
+          "details": "Payout account changed"
+        },
+        {
+          "time": "2026-11-02 21:44:00",
+          "source": "logs",
+          "agent": "AG-07",
+          "account": "A103",
+          "action": "view",
+          "counterparty": "",
+          "details": ""
+        }
+      ]
+    }
+  ]
+}

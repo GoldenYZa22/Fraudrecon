@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud defence self-assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exacting audit form from a good newspaper's graphics desk.
+   IDEA: an inspector's scorecard; every answer moves a layer's bar.
+   PICTURE: five layer bars and one large overall score beside the questions.
+   COLOUR and TYPE: pale pink ground, ink, teal for strong, claret for gaps; Libre Franklin.
+   LAYOUT: questions in one column; results card to the right above 900px, on top below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#2a201b);--ink:light-dark(#1a1817,#f6ece7);--muted:light-dark(#5e534e,#c4b3aa);--line:light-dark(#e9c9bf,#4a3a33);--teal:light-dark(#0d7680,#4fc2c9);--claret:light-dark(#990f3d,#ff6f91);--amber:light-dark(#a35a00,#f0b35a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:clamp(24px,4vw,48px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+.top p{max-width:66ch;color:var(--muted);margin:10px 0 0}
+.note{font-size:13px;color:var(--muted)}
+</style>
+<header class="top">
+<h1>How well does your organisation stop fraud that starts with people?</h1>
+<p>Answer 20 questions across the five layers of Human-Centred Fraud Defence. Your scores and a fix list update as you go. Nothing leaves this page.</p>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:16px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,380px)}.result{position:sticky;top:16px;align-self:start;order:2}}
+.result{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.score{display:flex;align-items:baseline;gap:12px}
+.big{font-size:clamp(56px,9vw,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.band{font-weight:700}
+.bars{margin:18px 0 6px;display:grid;gap:10px}
+.bar .lab{display:flex;justify-content:space-between;font-size:14px}
+.bar .lab span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}
+.track{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.fill{height:100%;border-radius:6px;transition:width .35s ease}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:600}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.layer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.layer h2{font-size:22px;font-weight:800}
+.layer .why{color:var(--muted);margin:4px 0 12px;font-size:15px}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q p{margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.opt[aria-pressed=true][data-v="2"]{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.opt[aria-pressed=true][data-v="1"]{background:var(--amber);border-color:var(--amber);color:var(--card)}
+.opt[aria-pressed=true][data-v="0"]{background:var(--claret);border-color:var(--claret);color:var(--card)}
+</style>
+<main class="wrap">
+<aside class="result" aria-live="polite">
+<div class="note" id="sample-note">Example answers are loaded so you can see how results look. Choose “Start fresh” to assess your own organisation.</div>
+<div class="score" style="margin-top:10px"><span class="big" id="overall">0</span><span class="band" id="band"></span></div>
+<div class="note" id="progress"></div>
+<div class="bars" id="bars"></div>
+<div class="actions">
+<button class="btn primary" id="copy" type="button">Copy results</button>
+<button class="btn" id="reset" type="button">Start fresh</button>
+</div>
+<div class="note" id="copied" style="margin-top:8px"></div>
+</aside>
+<div id="layers"></div>
+</main>
+
+<style>
+.fixes{padding:8px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+.fixes h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;margin-bottom:6px}
+.fixes ol{padding-left:1.3em;margin:12px 0 0;display:grid;gap:10px}
+.fixes li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:10px;margin-right:6px}
+.tag.no{background:var(--claret);color:var(--card)}.tag.partly{background:var(--amber);color:var(--card)}
+.empty{color:var(--muted)}
+footer{padding:24px max(5vw,16px) 40px;max-width:1240px;margin:0 auto;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+footer a{color:var(--teal)}
+</style>
+<section class="fixes">
+<h2>Your fix list</h2>
+<p class="note">Gaps first, then partial controls, in the order of the five layers.</p>
+<ol id="fixlist"></ol>
+</section>
+<footer>
+Based on <b>Human-Centred Fraud Defence</b>, a five-layer framework by Golden Ebo. Detection checks are available free in <a href="https://github.com/GoldenYZa22/Fraudrecon">fraudrecon</a> (github.com/GoldenYZa22/Fraudrecon). This self-assessment is a starting point, not an audit or legal advice.
+</footer>
+
+<script>
+{
+const LAYERS = [
+ {id:"people", name:"1. People", why:"People decide whether a scam lands or a concern is raised.", qs:[
+  ["Staff get fraud and scam training built on real cases at least once a year.","Run a yearly session built on real, anonymised cases from your own sector."],
+  ["Staff know how to raise a concern safely, including anonymously.","Publish a simple, safe way to raise concerns, with an anonymous option."],
+  ["You test awareness with simulated scam or phishing messages.","Run a simulated scam message, then discuss the results without blame."],
+  ["Customers are told never to share selfies, ID photos or codes with anyone who asks.","Add a clear warning to onboarding and messages: never share selfies, ID photos or codes."]]},
+ {id:"access", name:"2. Access", why:"Access decides who can act, and whether an action traces to one person.", qs:[
+  ["Everyone has their own login, with no shared accounts.","Replace shared logins with personal accounts."],
+  ["Leavers lose access on their last day.","Make access removal a step in every leaver's exit process."],
+  ["Admin passwords are held in a vault with check-out records.","Move admin passwords into a vault with check-out records and rotation."],
+  ["Staff can reach only the customers and accounts in their own portfolio.","Limit access to each person's portfolio, with recorded handovers for cover."]]},
+ {id:"process", name:"3. Process", why:"Process decides whether one person can commit a fraud alone.", qs:[
+  ["Manual repayments, write-offs and bank-detail changes need a second approver.","Require a second approver for manual repayments, write-offs and bank-detail changes."],
+  ["Staff who collect money never reconcile the same accounts.","Separate cash collection from reconciliation."],
+  ["A loan can be marked repaid only against a real bank or gateway reference.","Block repayments that have no matching bank or gateway reference."],
+  ["Changes to contact or bank details are confirmed through a channel already on record.","Confirm contact and bank changes by calling back the number already on record."]]},
+ {id:"detection", name:"4. Detection", why:"Detection finds what prevention misses, and must explain itself.", qs:[
+  ["Every repayment is matched to bank records, and unmatched ones are reviewed by approver.","Match repayments to bank records weekly, and review unmatched ones by approver."],
+  ["Selfie checks have retry limits and human review of narrow passes.","Add retry limits and human review of narrow or repeated selfie passes."],
+  ["You link applications that share devices, photos, phone numbers or addresses.","Link applications across shared devices, photos, phone numbers and addresses."],
+  ["Every fraud flag explains its reasoning, so it can be checked and challenged.","Require every flag to state its evidence and reasoning."]]},
+ {id:"learning", name:"5. Learning", why:"Learning turns each case into a stronger system.", qs:[
+  ["After each case, you record which control failed and fix it.","After each case, record which control failed and assign a fix."],
+  ["Training and detection rules are updated from real cases.","Feed each case back into training and detection rules."],
+  ["Confirmed fraud identifiers are shared with partner organisations, within the law.","Share confirmed fraud identifiers with partners, within data protection law."],
+  ["Fraud reports to regulators include unresolved cases.","Report unresolved cases to regulators as well as closed ones."]]}
+];
+const OPTS = [["2","Yes"],["1","Partly"],["0","No"]];
+const SAMPLE = {"people-0":"2","people-1":"1","people-2":"0","people-3":"2","access-0":"0","access-1":"1","access-2":"0","access-3":"1","process-0":"1","process-1":"0","process-2":"0","process-3":"2","detection-0":"1","detection-1":"2","detection-2":"1","detection-3":"0","learning-0":"1","learning-1":"1","learning-2":"0","learning-3":"2"};
+const KEY = "hcfd-self-assessment";
+let answers = {...SAMPLE}, sample = true;
+try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && typeof saved === "object") { answers = saved.answers || {}; sample = !!saved.sample; } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({answers, sample})); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const layersEl = document.getElementById("layers");
+layersEl.innerHTML = LAYERS.map(L => `<section class="layer" id="${L.id}"><h2>${esc(L.name)}</h2><p class="why">${esc(L.why)}</p>${
+  L.qs.map((q, i) => `<div class="q"><p id="${L.id}-${i}-t">${esc(q[0])}</p><div class="opts" role="group" aria-labelledby="${L.id}-${i}-t">${
+    OPTS.map(([v, lab]) => `<button type="button" class="opt" data-k="${L.id}-${i}" data-v="${v}" aria-pressed="false">${lab}</button>`).join("")}</div></div>`).join("")}</section>`).join("");
+
+function layerScore(L) {
+  const vals = L.qs.map((_, i) => answers[`${L.id}-${i}`]).filter(v => v !== undefined);
+  return {answered: vals.length, pct: vals.length ? Math.round(vals.reduce((a, v) => a + Number(v), 0) / (vals.length * 2) * 100) : 0};
+}
+function colour(p) { return p >= 80 ? "var(--teal)" : p >= 50 ? "var(--amber)" : "var(--claret)"; }
+function bandOf(p) { return p >= 80 ? "Strong" : p >= 50 ? "Developing" : "Exposed"; }
+
+function render() {
+  document.querySelectorAll(".opt").forEach(b => b.setAttribute("aria-pressed", answers[b.dataset.k] === b.dataset.v ? "true" : "false"));
+  const scores = LAYERS.map(L => ({L, ...layerScore(L)}));
+  const answered = scores.reduce((a, s) => a + s.answered, 0);
+  const total = Object.values(answers).reduce((a, v) => a + Number(v), 0);
+  const overall = answered ? Math.round(total / (answered * 2) * 100) : 0;
+  document.getElementById("overall").textContent = answered ? overall : "–";
+  const band = document.getElementById("band");
+  band.textContent = answered ? bandOf(overall) : "Not started";
+  band.style.color = answered ? colour(overall) : "var(--muted)";
+  document.getElementById("progress").textContent = `${answered} of 20 questions answered · score out of 100`;
+  document.getElementById("sample-note").style.display = sample ? "block" : "none";
+  document.getElementById("bars").innerHTML = scores.map(s => `<div class="bar"><div class="lab"><span>${esc(s.L.name)}</span><span>${s.answered ? s.pct : "–"}</span></div><div class="track"><div class="fill" style="width:${s.pct}%;background:${colour(s.pct)}"></div></div></div>`).join("");
+  const fixes = [];
+  for (const rank of ["0", "1"]) for (const L of LAYERS) L.qs.forEach((q, i) => { if (answers[`${L.id}-${i}`] === rank) fixes.push({rank, L, fix: q[1]}); });
+  document.getElementById("fixlist").innerHTML = fixes.length
+    ? fixes.map(f => `<li><span class="tag ${f.rank === "0" ? "no" : "partly"}">${f.rank === "0" ? "Gap" : "Partial"}</span><b>${esc(f.L.name.slice(3))}:</b> ${esc(f.fix)}</li>`).join("")
+    : `<li class="empty">No gaps yet. Answer the questions above, or well done.</li>`;
+}
+
+layersEl.addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b) return;
+  if (sample) { answers = {}; sample = false; }
+  answers[b.dataset.k] = answers[b.dataset.k] === b.dataset.v ? undefined : b.dataset.v;
+  if (answers[b.dataset.k] === undefined) delete answers[b.dataset.k];
+  save(); render();
+});
+document.getElementById("reset").addEventListener("click", () => { answers = {}; sample = false; save(); render(); document.getElementById("copied").textContent = ""; });
+document.getElementById("copy").addEventListener("click", async () => {
+  const lines = ["Human-Centred Fraud Defence self-assessment", ""];
+  LAYERS.forEach(L => { const s = layerScore(L); lines.push(`${L.name}: ${s.answered ? s.pct : "not answered"}`); });
+  lines.push("", "Fix list:");
+  for (const rank of ["0", "1"]) for (const L of LAYERS) L.qs.forEach((q, i) => { if (answers[`${L.id}-${i}`] === rank) lines.push(`- [${rank === "0" ? "Gap" : "Partial"}] ${q[1]}`); });
+  const msg = document.getElementById("copied");
+  try { await navigator.clipboard.writeText(lines.join("\n")); msg.textContent = "Copied. Paste it into an email or document."; }
+  catch (e) { msg.textContent = "Copying isn't available here. Select the fix list below and copy it instead."; }
+});
+render();
+}
+</script>
+</body>
+</html>

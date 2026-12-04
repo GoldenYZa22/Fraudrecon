@@ -1,0 +1,14 @@
+account,owners,permissions,privileged,vaulted,status,last_login
+ag03,AG-03,view_customer;edit_customer;call,no,no,active,2026-11-30
+ag05,AG-05,view_customer;edit_customer;call,no,no,active,2026-11-29
+ag07,AG-07,view_customer;edit_customer;change_bank;call,no,no,active,2026-11-30
+rec01,REC-01,reconcile,no,no,active,2026-11-30
+rec02,REC-02,reconcile,no,no,active,2026-11-28
+rec03,REC-03,reconcile;collect,no,no,active,2026-11-30
+rec04,REC-04,reconcile,no,no,active,2026-11-27
+recon-shared,REC-02;REC-04,reconcile;approve_payout,no,no,active,2026-11-25
+payouts,PAY-01,approve_payout,no,no,active,2026-11-30
+ops-admin,ADM-01,admin;change_bank;approve_payout,yes,no,active,2026-11-30
+db-admin,ADM-01,admin,yes,yes,active,2026-06-02
+lv11,LV-11,view_customer;edit_customer,no,no,active,2026-10-02
+old-admin,LV-12,admin,yes,yes,disabled,2025-12-01

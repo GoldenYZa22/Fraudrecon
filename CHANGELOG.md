@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (2026-12-04)
+
+- New `fraudrecon insider` command: reports control gaps in an access register (shared logins, leavers with access, unvaulted or dormant admin accounts, toxic duty combinations) and links them to behaviour flags from `timeline` and `payments`
+- Seven gap rules (G1 to G7), each mapped to a framework layer and a fix
+- New `docs/self-assessment.html`: a 20-question, five-layer self-assessment with scores and a fix list, running entirely in the browser
+- Synthetic example in `examples/insider/`
+- 11 new tests (113 in total)
+
 ## 0.6.0 (2026-12-04)
 
 - New `fraudrecon payments` command: audits loan reconciliations against bank and payment-gateway records to expose staff marking loans paid without the money arriving

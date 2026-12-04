@@ -2,6 +2,8 @@
 
 **Explainable reconciliation for fraud investigators.** fraudrecon compares what an applicant declared, or what a field visit found, against the system of record. It explains every discrepancy in plain English and links cases that share details across different identities.
 
+**Try it:** [Fraud defence self-assessment](https://claude.ai/artifact/HZzTpexRb68SNo3MbUmMJQ): 20 questions across five layers, with a score and a fix list. It runs in your browser.
+
 It is built for investigators, not data scientists. Every flag comes with the argument behind it, so a person can check it, challenge it, and record it as evidence.
 
 ```
@@ -222,6 +224,32 @@ See [`examples/energy/sample_report.md`](examples/energy/sample_report.md). All 
 **Inputs.** Meters CSV: `meter_id`, `site_id`, `kind` (`import`, `export` or `generation`), and optionally `serial`, `installed_date`, `capacity_kw`. Readings CSV: `meter_id`, `read_date`, `reading` (cumulative kWh), and optionally `source` (`customer`, `smart`, `engineer`, `estimated`) and `replaced` (`yes` on the first reading after a meter exchange). Equipment CSV (optional): `serial`, `kind`, `site_id`.
 
 **Limits.** The capacity ceiling is deliberately generous, so E5 catches gross overstatement, not small errors. Many flags have innocent explanations: an empty property, a faulty meter, a change of occupant, or a data entry slip.
+
+## Insider risk: fix the controls first
+
+`fraudrecon insider` reads an access register (who can log in to what, with which permissions) and a staff list, and reports the control gaps that let one person act alone, unseen or under someone else's name. If you also pass the JSON output of the `timeline` and `payments` checks, it shows which gap each flagged behaviour passed through.
+
+```bash
+fraudrecon insider examples/insider/accounts.csv examples/insider/staff.csv \
+  --timeline examples/insider/timeline_flags.json \
+  --payments examples/insider/payments_flags.json -o insider.md
+```
+
+| Gap | What it means | Layer |
+| --- | --- | --- |
+| G1 | A login shared by more than one person | Access |
+| G2 | A leaver whose access is still active | Access |
+| G3 | An admin-level login outside the password vault | Access |
+| G4 | An admin-level login unused for 90+ days | Access |
+| G5 | One person holds a toxic pair of duties, such as collect and reconcile | Process |
+| G6 | Staff could act on accounts outside their portfolio | Access |
+| G7 | Manual approvals went through with no second approver | Process |
+
+The report lists controls to fix first and people second. It is built for strengthening processes and fair investigations, not for monitoring staff. See [examples/insider/sample_report.md](examples/insider/sample_report.md).
+
+### Self-assessment
+
+The [self-assessment](https://claude.ai/artifact/HZzTpexRb68SNo3MbUmMJQ) (source in [docs/self-assessment.html](docs/self-assessment.html)) is a 20-question checklist across the five layers of Human-Centred Fraud Defence (People, Access, Process, Detection, Learning). Open it in a browser to get a score for each layer and a fix list. Nothing is sent anywhere.
 
 ## Responsible use
 

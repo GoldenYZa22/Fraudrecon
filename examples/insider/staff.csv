@@ -1,0 +1,12 @@
+staff_id,role,status,left_date
+AG-03,Collections agent,active,
+AG-05,Collections agent,active,
+AG-07,Collections agent,active,
+REC-01,Reconciliation officer,active,
+REC-02,Reconciliation officer,active,
+REC-03,Reconciliation officer,active,
+REC-04,Reconciliation officer,active,
+PAY-01,Payments officer,active,
+ADM-01,Systems administrator,active,
+LV-11,Collections agent,leaver,2026-09-30
+LV-12,Systems administrator,leaver,2025-12-15
