@@ -17,7 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Reconcile declared information against reference records, explain every "
             "discrepancy, and link cases that share details. "
-            "Run 'fraudrecon timeline --help' for insider-fraud timelines, or 'fraudrecon planting --help' for tree-planting claims."
+            "Run 'fraudrecon timeline --help' for insider-fraud timelines, 'fraudrecon planting --help' for tree-planting claims, or 'fraudrecon energy --help' for meter and generation checks."
         ),
     )
     parser.add_argument("declared", help="CSV of declared or field-collected records")
@@ -129,12 +129,53 @@ def planting_main(argv: list[str]) -> int:
     return 0
 
 
+def build_energy_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fraudrecon energy",
+        description="Check meter readings and small-scale generation for tampering, made-up readings, inflated generation and equipment reuse.",
+    )
+    parser.add_argument("meters", help="CSV of meter_id, site_id, kind (import/export/generation), serial, installed_date, capacity_kw")
+    parser.add_argument("readings", help="CSV of meter_id, read_date, reading (cumulative kWh), source, replaced")
+    parser.add_argument("-e", "--equipment", help="CSV of serial, kind, site_id for panels, inverters and batteries")
+    parser.add_argument("--capacity-factor", type=float, default=0.25, help="Highest believable capacity factor (default 0.25)")
+    parser.add_argument("-o", "--out", help="Write the Markdown report here (default: print)")
+    parser.add_argument("--json", dest="json_out", help="Also write a JSON report here")
+    return parser
+
+
+def energy_main(argv: list[str]) -> int:
+    import json
+
+    from . import energy as en
+
+    args = build_energy_parser().parse_args(argv)
+    try:
+        meters = en.load_meters(args.meters)
+        readings = en.load_readings(args.readings)
+        equipment = en.load_equipment(args.equipment) if args.equipment else []
+    except (OSError, ValueError) as exc:
+        print(f"fraudrecon energy: {exc}", file=sys.stderr)
+        return 1
+    flags, notes = en.analyse(meters, readings, equipment, en.EnergyConfig(max_capacity_factor=args.capacity_factor))
+    markdown = en.to_markdown(meters, flags, notes)
+    if args.out:
+        Path(args.out).write_text(markdown, encoding="utf-8")
+    else:
+        print(markdown)
+    if args.json_out:
+        payload = {"scores": en.site_scores(meters, flags), "flags": [f.to_dict() for f in flags], "notes": notes}
+        Path(args.json_out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "timeline":
         return timeline_main(argv[1:])
     if argv and argv[0] == "planting":
         return planting_main(argv[1:])
+    if argv and argv[0] == "energy":
+        return energy_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         config = load_config(args.config)

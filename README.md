@@ -171,6 +171,32 @@ See [`examples/planting/sample_report.md`](examples/planting/sample_report.md). 
 
 For volunteers, see the one-page [data and security rules for community mapping projects](docs/VOLUNTEER_SECURITY_GUIDE.md).
 
+## Energy fraud: meters and small-scale generation
+
+Energy fraud ranges from tampering with a meter to cut bills, to inflating solar generation to claim more payments, to moving or reselling stolen panels and inverters. `fraudrecon energy` checks meter registers and readings against physical facts.
+
+```bash
+python -m fraudrecon energy examples/energy/meters.csv examples/energy/readings.csv \
+    -e examples/energy/equipment.csv -o energy.md
+```
+
+See [`examples/energy/sample_report.md`](examples/energy/sample_report.md). All example data is synthetic.
+
+| Rule | Pattern | Premises |
+| --- | --- | --- |
+| E1 | Reading went backwards | A cumulative reading fell with no recorded meter exchange |
+| E2 | Meter stopped | An import meter unchanged for 3+ readings over 60+ days |
+| E3 | Consumption collapse | Daily use in the last two periods below 30% of the site's own history |
+| E4 | Readings look made up | 75%+ of 4 or more customer readings end in 0 or 5 |
+| E5 | Generation above capacity | More energy than installed capacity allows, even at a 25% capacity factor |
+| E6 | Export exceeds generation | The site exported more than it generated over the same dates |
+| E7 | Generation before installation | Output recorded before the installation date |
+| E8 | Equipment at two sites | The same panel, inverter, battery or meter serial at more than one site |
+
+**Inputs.** Meters CSV: `meter_id`, `site_id`, `kind` (`import`, `export` or `generation`), and optionally `serial`, `installed_date`, `capacity_kw`. Readings CSV: `meter_id`, `read_date`, `reading` (cumulative kWh), and optionally `source` (`customer`, `smart`, `engineer`, `estimated`) and `replaced` (`yes` on the first reading after a meter exchange). Equipment CSV (optional): `serial`, `kind`, `site_id`.
+
+**Limits.** The capacity ceiling is deliberately generous, so E5 catches gross overstatement, not small errors. Many flags have innocent explanations: an empty property, a faulty meter, a change of occupant, or a data entry slip.
+
 ## Responsible use
 
 - **Flags are leads, not findings.** A person decides. The tool never labels anyone a fraudster.
@@ -190,6 +216,8 @@ python -m unittest discover -s tests -v
 - [x] Transliteration-aware name matching (e.g. Yoruba, Igbo, Hausa and Arabic spellings) (v0.3)
 - [x] Location checks from mapped GPS coordinates (v0.3)
 - [x] Tree-planting claim verification, with photo reuse and mirroring checks (v0.4)
+- [x] Energy fraud checks for meters and small-scale generation (v0.5)
+- [ ] Half-hourly smart meter data: night-time generation and usage-pattern checks
 - [ ] Device and IP fields for cross-case linking
 - [x] Timeline correlation of activity logs and call records (v0.2)
 - [ ] Network view of linked cases (Graphviz output)

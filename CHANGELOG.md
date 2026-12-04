@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (2026-12-04)
+
+- New `fraudrecon energy` command: checks meter readings and small-scale generation such as rooftop solar
+- Eight explainable rules: reading went backwards (E1), meter stopped (E2), consumption collapse (E3), readings look made up (E4), generation above capacity (E5), export exceeds generation (E6), generation before installation (E7), equipment at two sites (E8)
+- Legitimate meter exchanges are recognised and not flagged
+- Synthetic example of ten sites in `examples/energy/`, including a genuine household and a legitimate meter exchange
+- 17 new tests (89 in total)
+
 ## 0.4.0 (2026-12-04)
 
 - New `fraudrecon planting` command: verifies tree-planting claims for grants, contractor payments and offset schemes
