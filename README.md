@@ -141,6 +141,36 @@ Sensitive actions: `edit`, `update`, `change_bank`, `change_phone`, `change_addr
 
 **A timeline shows sequence, not guilt.** Clocks drift, logins get shared, and some roles touch more risky accounts. Correct clock offsets before comparing, look for innocent explanations, give the agent a chance to explain, and follow your organisation's HR, legal and data protection rules.
 
+## Tree-planting claim verification
+
+Wherever money depends on trees being planted, counted or cared for (grants, contractor payments, carbon or offset schemes), claims can be inflated. `fraudrecon planting` checks a register of planting claims against simple physical and procedural facts and explains every flag.
+
+```bash
+python -m fraudrecon planting examples/planting/claims.csv \
+    -s examples/planting/sites.csv -p examples/planting/photos -o planting.md
+```
+
+See [`examples/planting/sample_report.md`](examples/planting/sample_report.md). All example data and photos are synthetic.
+
+| Rule | Pattern | Premises |
+| --- | --- | --- |
+| P1 | Duplicate location | Two different trees recorded within 3 m (configurable) |
+| P2 | Outside the declared site | Further from the site centre than its radius |
+| P3 | Reused photo | The same photo file supports more than one claim |
+| P4 | Mirrored or edited photo | A photo is a flipped or near-identical copy of another (needs Pillow) |
+| P5 | Coordinates look typed | Fewer than 5 decimal places, unlike a GPS fix |
+| P6 | Edited after inspection | The record changed after it was inspected |
+| P7 | Impossible dates | Planted after it was recorded, or in the future |
+| P8 | Implausible pace | One recorder logging more than 40 trees an hour (configurable) |
+
+**Inputs.** Claims CSV: `claim_id`, `tree_id`, `site_id`, `coordinates` (`latitude, longitude`), `recorder`, `planted_date`, `recorded_at`, and optionally `inspected_at`, `last_edited_at`, `photo`, `species`. Sites CSV: `site_id`, `coordinates`, `radius_km`.
+
+**Photos.** Exact reuse (P3) needs nothing extra. Mirrored and edited copies (P4) use a perceptual fingerprint and need the optional Pillow package: `pip install pillow`. Without it, the report says P4 was not checked.
+
+**Privacy.** Coordinates are rounded to about 1 km in reports by default, because exact locations of rare or valuable trees can attract theft or damage. Use `--no-mask` to show them in full.
+
+For volunteers, see the one-page [data and security rules for community mapping projects](docs/VOLUNTEER_SECURITY_GUIDE.md).
+
 ## Responsible use
 
 - **Flags are leads, not findings.** A person decides. The tool never labels anyone a fraudster.
@@ -159,6 +189,7 @@ python -m unittest discover -s tests -v
 - [ ] Rules defined in JSON, so teams can add their own without code
 - [x] Transliteration-aware name matching (e.g. Yoruba, Igbo, Hausa and Arabic spellings) (v0.3)
 - [x] Location checks from mapped GPS coordinates (v0.3)
+- [x] Tree-planting claim verification, with photo reuse and mirroring checks (v0.4)
 - [ ] Device and IP fields for cross-case linking
 - [x] Timeline correlation of activity logs and call records (v0.2)
 - [ ] Network view of linked cases (Graphviz output)

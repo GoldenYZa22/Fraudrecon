@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 (2026-12-04)
+
+- New `fraudrecon planting` command: verifies tree-planting claims for grants, contractor payments and offset schemes
+- Eight explainable rules: duplicate location (P1), outside the declared site (P2), reused photo (P3), mirrored or edited photo (P4), typed coordinates (P5), edited after inspection (P6), impossible dates (P7), implausible recording pace (P8)
+- Perceptual photo fingerprints detect flipped and near-identical copies (optional Pillow); exact reuse needs no extra packages
+- Coordinates rounded to about 1 km in reports by default
+- New guide: data and security rules for community mapping volunteers (`docs/VOLUNTEER_SECURITY_GUIDE.md`)
+- Synthetic example with generated photos in `examples/planting/`
+- 17 new tests (72 in total)
+
 ## 0.3.0 (2026-12-02)
 
 - Transliteration-aware name matching: known spelling variants (Muhammad / Mohammed, Aishat / Aisha, Oluwaseun / Oluseun) match, and common short forms (Seun / Oluwaseun, Emeka / Chukwuemeka, Tunde / Babatunde) are graded minor with the reason given

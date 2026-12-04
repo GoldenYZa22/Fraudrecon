@@ -17,7 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Reconcile declared information against reference records, explain every "
             "discrepancy, and link cases that share details. "
-            "Run 'fraudrecon timeline --help' for insider-fraud timeline analysis."
+            "Run 'fraudrecon timeline --help' for insider-fraud timelines, or 'fraudrecon planting --help' for tree-planting claims."
         ),
     )
     parser.add_argument("declared", help="CSV of declared or field-collected records")
@@ -88,10 +88,53 @@ def timeline_main(argv: list[str]) -> int:
     return 0
 
 
+def build_planting_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fraudrecon planting",
+        description="Check tree-planting claims for double counting, reused photos, typed coordinates and other warning signs.",
+    )
+    parser.add_argument("claims", help="CSV of planting claims")
+    parser.add_argument("-s", "--sites", help="CSV of site_id, coordinates, radius_km")
+    parser.add_argument("-p", "--photos", help="Folder holding the claim photos")
+    parser.add_argument("--duplicate-metres", type=float, default=3.0, help="Trees closer than this are flagged (default 3)")
+    parser.add_argument("--max-per-hour", type=int, default=40, help="Most trees one recorder can log in an hour (default 40)")
+    parser.add_argument("-o", "--out", help="Write the Markdown report here (default: print)")
+    parser.add_argument("--json", dest="json_out", help="Also write a JSON report here")
+    parser.add_argument("--no-mask", action="store_true", help="Show exact coordinates (rounded to about 1 km by default)")
+    return parser
+
+
+def planting_main(argv: list[str]) -> int:
+    import json
+
+    from . import planting as pl
+
+    args = build_planting_parser().parse_args(argv)
+    try:
+        claims = pl.load_claims(args.claims)
+        sites = pl.load_sites(args.sites) if args.sites else {}
+    except (OSError, ValueError) as exc:
+        print(f"fraudrecon planting: {exc}", file=sys.stderr)
+        return 1
+    config = pl.PlantingConfig(duplicate_metres=args.duplicate_metres, max_trees_per_hour=args.max_per_hour)
+    flags, notes = pl.analyse(claims, sites, args.photos, config)
+    markdown = pl.to_markdown(claims, flags, notes, masked=not args.no_mask)
+    if args.out:
+        Path(args.out).write_text(markdown, encoding="utf-8")
+    else:
+        print(markdown)
+    if args.json_out:
+        payload = {"scores": pl.claim_scores(claims, flags), "flags": [f.to_dict() for f in flags], "notes": notes}
+        Path(args.json_out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "timeline":
         return timeline_main(argv[1:])
+    if argv and argv[0] == "planting":
+        return planting_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         config = load_config(args.config)
