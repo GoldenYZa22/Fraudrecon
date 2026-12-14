@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.0 (2026-12-05)
+
+- New `fraudrecon engagement` command: finds rings of accounts staging comments to make a scam page or post look genuine
+- Method follows published coordination-detection research: co-engagement networks (Pacheco et al., ICWSM 2021), lockstep timing (Beutel et al., WWW 2013) and similar wording (TikTok CIB study, 2025)
+- Links require lockstep timing or repeated wording, not just shared posts, so genuine fans and victims are not swept in
+- Five explainable rules: engagement ring (C1), lockstep (C2), template comments (C3), new-account ring (C4), staged page (C5)
+- Synthetic example in `examples/engagement/`
+- 8 new tests (136 in total)
+- Added CITATION.cff (GitHub "Cite this repository") and SECURITY.md (private vulnerability reporting)
+- Tests now run on Python 3.11 to 3.14; Python 3.10 reached end of life in October 2026, so the minimum is now 3.11
+
+## 0.8.0 (2026-12-05)
+
+- New `fraudrecon identity` command: reads declared identity, BVN records and transaction history together to find synthetic identities and account takeover
+- Eight explainable rules: identity does not match BVN (S1), shared identifiers (S2), new identity (S3), bust-out (S4), pass-through (S5), recovery then payout (K1), biometric retries on a new device (K2), unusual outflow (K3)
+- Name variants matched with the existing transliteration rules; personal data masked by default
+- Control recommendations for each rule in the report
+- Synthetic example in `examples/identity/`
+- 15 new tests (128 in total)
+
 ## 0.7.0 (2026-12-04)
 
 - New `fraudrecon insider` command: reports control gaps in an access register (shared logins, leavers with access, unvaulted or dormant admin accounts, toxic duty combinations) and links them to behaviour flags from `timeline` and `payments`

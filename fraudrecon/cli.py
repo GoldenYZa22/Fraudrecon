@@ -17,7 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Reconcile declared information against reference records, explain every "
             "discrepancy, and link cases that share details. "
-            "Run 'fraudrecon timeline --help' for insider-fraud timelines, 'fraudrecon planting --help' for tree-planting claims, 'fraudrecon energy --help' for meter and generation checks, 'fraudrecon payments --help' for reconciliation audits, or 'fraudrecon insider --help' for the insider-risk view."
+            "Run 'fraudrecon timeline --help' for insider-fraud timelines, 'fraudrecon planting --help' for tree-planting claims, 'fraudrecon energy --help' for meter and generation checks, 'fraudrecon payments --help' for reconciliation audits, 'fraudrecon insider --help' for the insider-risk view, 'fraudrecon identity --help' for synthetic identity and account takeover, or 'fraudrecon engagement --help' for staged comment rings."
         ),
     )
     parser.add_argument("declared", help="CSV of declared or field-collected records")
@@ -254,6 +254,93 @@ def insider_main(argv: list[str]) -> int:
     return 0
 
 
+def build_identity_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fraudrecon identity",
+        description="Synthetic identity and account takeover check: identity details, BVN records and transaction history together.",
+    )
+    parser.add_argument("customers", help="CSV of customer_id, name, dob, phone, bvn, id_number, device_id, selfie_ref, applied_at")
+    parser.add_argument("bvn", help="CSV of BVN records: bvn, name, dob, phone, enrolled_on")
+    parser.add_argument("events", help="CSV of customer_id, timestamp, event, device_id, amount, counterparty, result")
+    parser.add_argument("--new-identity-days", type=int, default=180, help="BVN enrolled within this many days counts as new (default 180)")
+    parser.add_argument("--outflow-multiple", type=float, default=5.0, help="Flag transfers this many times the customer's usual (default 5)")
+    parser.add_argument("--show-personal-data", action="store_true", help="Do not mask BVNs, phones and devices in the report")
+    parser.add_argument("-o", "--out", help="Write the Markdown report here (default: print)")
+    parser.add_argument("--json", dest="json_out", help="Also write a JSON report here")
+    return parser
+
+
+def identity_main(argv: list[str]) -> int:
+    import json
+
+    from . import identity as idn
+
+    args = build_identity_parser().parse_args(argv)
+    try:
+        customers = idn.load_customers(args.customers)
+        bvn = idn.load_bvn(args.bvn)
+        events = idn.load_events(args.events)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"fraudrecon identity: {exc}", file=sys.stderr)
+        return 1
+    cfg = idn.IdentityConfig(new_identity_days=args.new_identity_days, outflow_multiple=args.outflow_multiple,
+                             masked=not args.show_personal_data)
+    flags = idn.analyse(customers, bvn, events, cfg)
+    markdown = idn.to_markdown(flags)
+    if args.out:
+        Path(args.out).write_text(markdown, encoding="utf-8")
+    else:
+        print(markdown)
+    if args.json_out:
+        payload = {"customers": idn.customer_scores(flags), "flags": [f.to_dict() for f in flags]}
+        Path(args.json_out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return 0
+
+
+def build_engagement_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fraudrecon engagement",
+        description="Engagement rings: find groups of accounts staging comments to make a page or post look genuine.",
+    )
+    parser.add_argument("comments", help="CSV of post_id, page, account, timestamp, text")
+    parser.add_argument("--accounts", help="CSV of account, created, posts, followers")
+    parser.add_argument("--today", help="Reference date for account age (YYYY-MM-DD; default: latest comment)")
+    parser.add_argument("--lockstep-minutes", type=int, default=30, help="Comments this close together count as lockstep (default 30)")
+    parser.add_argument("--min-shared-posts", type=int, default=3, help="Posts two accounts must share to be linked (default 3)")
+    parser.add_argument("-o", "--out", help="Write the Markdown report here (default: print)")
+    parser.add_argument("--json", dest="json_out", help="Also write a JSON report here")
+    return parser
+
+
+def engagement_main(argv: list[str]) -> int:
+    import json
+    from datetime import date
+
+    from . import engagement as eng
+
+    args = build_engagement_parser().parse_args(argv)
+    try:
+        comments = eng.load_comments(args.comments)
+        accounts = eng.load_accounts(args.accounts) if args.accounts else {}
+        today = date.fromisoformat(args.today) if args.today else None
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"fraudrecon engagement: {exc}", file=sys.stderr)
+        return 1
+    cfg = eng.EngagementConfig(lockstep_minutes=args.lockstep_minutes, min_shared_posts=args.min_shared_posts)
+    rings, flags = eng.analyse(comments, accounts, today, cfg)
+    markdown = eng.to_markdown(rings, flags)
+    if args.out:
+        Path(args.out).write_text(markdown, encoding="utf-8")
+    else:
+        print(markdown)
+    if args.json_out:
+        payload = {"rings": [{"ring_id": r.ring_id, "members": r.members, "posts": r.posts, "pages": r.pages,
+                              "new_members": r.new_members} for r in rings],
+                   "flags": [f.to_dict() for f in flags]}
+        Path(args.json_out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "timeline":
@@ -266,6 +353,10 @@ def main(argv: list[str] | None = None) -> int:
         return payments_main(argv[1:])
     if argv and argv[0] == "insider":
         return insider_main(argv[1:])
+    if argv and argv[0] == "identity":
+        return identity_main(argv[1:])
+    if argv and argv[0] == "engagement":
+        return engagement_main(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         config = load_config(args.config)

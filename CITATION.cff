@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use fraudrecon, please cite it as below."
+title: "fraudrecon: explainable fraud checks for investigators"
+type: software
+authors:
+  - given-names: Golden Chinaza
+    family-names: Ebo
+version: 0.9.0
+date-released: 2026-12-14
+license: MIT
+repository-code: "https://github.com/GoldenYZa22/Fraudrecon"
+abstract: >-
+  Open-source Python tool that explains every fraud flag in plain English.
+  Checks cover evidence reconciliation, insider-fraud timelines, reconciliation
+  audits, insider access-control gaps, synthetic identity, account takeover and
+  coordinated fake engagement. Synthetic data only; personal data masked by default.
+keywords:
+  - fraud detection
+  - explainable AI
+  - insider risk
+  - synthetic identity
+  - fintech

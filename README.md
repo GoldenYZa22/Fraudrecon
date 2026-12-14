@@ -27,7 +27,7 @@ fraudrecon makes that reasoning systematic:
 
 ## Quick start
 
-Needs Python 3.10 or later. No third-party packages.
+Needs Python 3.11 or later. No third-party packages.
 
 ```bash
 python -m fraudrecon examples/declared.csv examples/reference.csv \
@@ -224,6 +224,47 @@ See [`examples/energy/sample_report.md`](examples/energy/sample_report.md). All 
 **Inputs.** Meters CSV: `meter_id`, `site_id`, `kind` (`import`, `export` or `generation`), and optionally `serial`, `installed_date`, `capacity_kw`. Readings CSV: `meter_id`, `read_date`, `reading` (cumulative kWh), and optionally `source` (`customer`, `smart`, `engineer`, `estimated`) and `replaced` (`yes` on the first reading after a meter exchange). Equipment CSV (optional): `serial`, `kind`, `site_id`.
 
 **Limits.** The capacity ceiling is deliberately generous, so E5 catches gross overstatement, not small errors. Many flags have innocent explanations: an empty property, a faulty meter, a change of occupant, or a data entry slip.
+
+## Engagement rings: staged comments
+
+`fraudrecon engagement` finds groups of accounts that fill a page's comments with praise and payout "proof" to make a scam look genuine. It follows published coordination-detection methods: a network of accounts linked by commenting on the same posts ([Pacheco et al., ICWSM 2021](https://ojs.aaai.org/index.php/ICWSM/article/view/18075)), strengthened by lockstep timing ([Beutel et al., CopyCatch, WWW 2013](https://ai.meta.com/research/publications/copycatch-stopping-group-attacks-by-spotting-lockstep-behavior-in-social-networks/)) and similar wording ([CIB on TikTok, 2025](https://arxiv.org/abs/2505.10867)). Being on the same posts is not enough: a link needs lockstep timing or repeated wording too, so genuine fans and victims asking questions are not swept in.
+
+```bash
+fraudrecon engagement examples/engagement/comments.csv \
+  --accounts examples/engagement/accounts.csv --today 2026-12-05 -o engagement.md
+```
+
+| Rule | What it looks for |
+| --- | --- |
+| C1 Engagement ring | Accounts that repeatedly comment on the same posts together |
+| C2 Lockstep commenting | Ring members commenting within minutes of each other, post after post |
+| C3 Template comments | Ring members repeating each other's wording, such as payout testimonials |
+| C4 New-account ring | Most members created recently |
+| C5 Staged page | Most of a page's comments come from one ring |
+
+The example is invented: a "make someone rich" page propped up by five new accounts, three genuine users asking questions, and a genuine bakery page with organic fans. Only the five are flagged. Use public data lawfully and in line with each platform's terms. See [examples/engagement/sample_report.md](examples/engagement/sample_report.md).
+
+## Synthetic identity and account takeover
+
+`fraudrecon identity` reads three things together: what each customer declared, the BVN record, and the account's transaction history. Identity checks alone miss a synthetic identity that behaves well; transaction monitoring alone misses who is really behind the account. Together they catch both, including takeovers helped by AI, such as deepfake or replayed selfie videos used to pass re-verification.
+
+```bash
+fraudrecon identity examples/identity/customers.csv examples/identity/bvn_records.csv \
+  examples/identity/events.csv -o identity.md
+```
+
+| Rule | What it looks for |
+| --- | --- |
+| S1 Identity does not match BVN | Declared name, date of birth or phone disagree with the BVN record, or the BVN is unknown. A partial match suggests real and invented details combined. |
+| S2 Shared identifiers | One BVN, ID, phone, device or selfie behind different names |
+| S3 New identity | BVN enrolled shortly before the application |
+| S4 Bust-out | On-time repayments on small loans, then a much larger loan and money out, with no repayment since |
+| S5 Pass-through | Money in from several senders, then most of it out within a day (mule account) |
+| K1 Recovery then payout | A reset, SIM swap or contact change on a new device, then a new beneficiary or money out within hours |
+| K2 Biometric retries on a new device | Failed selfie checks then a pass on a device not used before |
+| K3 Unusual outflow | A transfer far above the customer's normal |
+
+Name variants such as Oluwaseun and Oluseun are treated as the same name. BVNs, phones, devices and photo references are masked in reports unless you pass `--show-personal-data`. The example uses invented BVNs starting 990, which are not real. See [examples/identity/sample_report.md](examples/identity/sample_report.md).
 
 ## Insider risk: fix the controls first
 
