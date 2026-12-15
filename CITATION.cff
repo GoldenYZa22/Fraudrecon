@@ -5,8 +5,8 @@ type: software
 authors:
   - given-names: Golden Chinaza
     family-names: Ebo
-version: 0.9.0
-date-released: 2026-12-14
+version: 0.9.1
+date-released: 2026-12-15
 license: MIT
 repository-code: "https://github.com/GoldenYZa22/Fraudrecon"
 abstract: >-
