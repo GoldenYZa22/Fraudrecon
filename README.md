@@ -4,7 +4,7 @@
 
 **Explainable reconciliation for fraud investigators.** fraudrecon compares what an applicant declared, or what a field visit found, against the system of record. It explains every discrepancy in plain English and links cases that share details across different identities.
 
-**Try it:** [Fraud defence self-assessment](https://claude.ai/artifact/HZzTpexRb68SNo3MbUmMJQ): 20 questions across five layers, with a score and a fix list. It runs in your browser.
+**Try it:** [Fraud defence self-assessment](https://goldenyza22.github.io/Fraudrecon/self-assessment.html): 20 questions across five layers, with a score and a fix list. It runs in your browser.
 
 It is built for investigators, not data scientists. Every flag comes with the argument behind it, so a person can check it, challenge it, and record it as evidence.
 
@@ -292,7 +292,7 @@ The report lists controls to fix first and people second. It is built for streng
 
 ### Self-assessment
 
-The [self-assessment](https://claude.ai/artifact/HZzTpexRb68SNo3MbUmMJQ) (source in [docs/self-assessment.html](docs/self-assessment.html)) is a 20-question checklist across the five layers of Human-Centred Fraud Defence (People, Access, Process, Detection, Learning). Open it in a browser to get a score for each layer and a fix list. Nothing is sent anywhere.
+The [self-assessment](https://goldenyza22.github.io/Fraudrecon/self-assessment.html) (source in [docs/self-assessment.html](docs/self-assessment.html)) is a 20-question checklist across the five layers of Human-Centred Fraud Defence (People, Access, Process, Detection, Learning). Open it in a browser to get a score for each layer and a fix list. Nothing is sent anywhere.
 
 ## Responsible use
 
