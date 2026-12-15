@@ -1,5 +1,7 @@
 # fraudrecon
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25249683.svg)](https://doi.org/10.5281/zenodo.25249683)
+
 **Explainable reconciliation for fraud investigators.** fraudrecon compares what an applicant declared, or what a field visit found, against the system of record. It explains every discrepancy in plain English and links cases that share details across different identities.
 
 **Try it:** [Fraud defence self-assessment](https://claude.ai/artifact/HZzTpexRb68SNo3MbUmMJQ): 20 questions across five layers, with a score and a fix list. It runs in your browser.
